@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""diff_structure.py — 对比两个 skill 的目录结构差异"""
+
+import os
+import sys
+from pathlib import Path
+
+
+def get_structure(root_path: str) -> dict:
+    """获取目录结构"""
+    result = {"files": [], "dirs": []}
+    for dirpath, dirnames, filenames in os.walk(root_path):
+        rel = os.path.relpath(dirpath, root_path)
+        if rel != ".":
+            result["dirs"].append(rel)
+        for f in filenames:
+            if not f.startswith("."):
+                full = os.path.join(rel, f) if rel != "." else f
+                result["files"].append(full)
+    return result
+
+
+def main():
+    if len(sys.argv) < 3:
+        print("用法: python3 diff_structure.py <skill1路径> <skill2路径>")
+        sys.exit(1)
+
+    skill1 = sys.argv[1]
+    skill2 = sys.argv[2]
+
+    if not os.path.isdir(skill1):
+        print(f"❌ 目录不存在: {skill1}")
+        sys.exit(1)
+    if not os.path.isdir(skill2):
+        print(f"❌ 目录不存在: {skill2}")
+        sys.exit(1)
+
+    s1 = get_structure(skill1)
+    s2 = get_structure(skill2)
+
+    print(f"=== 目录结构对比 ===")
+    print(f"源: {skill1}")
+    print(f"目标: {skill2}")
+    print()
+
+    # 脚本对比
+    s1_scripts = {f for f in s1["files"] if f.startswith("scripts/")}
+    s2_scripts = {f for f in s2["files"] if f.startswith("scripts/")}
+
+    print(f"--- 脚本 ({len(s1_scripts)} vs {len(s2_scripts)}) ---")
+    only_src = s1_scripts - s2_scripts
+    only_dst = s2_scripts - s1_scripts
+    common = s1_scripts & s2_scripts
+
+    if common:
+        print(f"  共有: {len(common)} 个")
+        for f in sorted(common):
+            print(f"    ✅ {f}")
+    if only_src:
+        print(f"  仅源: {len(only_src)} 个")
+        for f in sorted(only_src):
+            print(f"    → {f}")
+    if only_dst:
+        print(f"  仅目标: {len(only_dst)} 个")
+        for f in sorted(only_dst):
+            print(f"    ← {f}")
+    print()
+
+    # References 对比
+    s1_refs = {f for f in s1["files"] if f.startswith("references/")}
+    s2_refs = {f for f in s2["files"] if f.startswith("references/")}
+
+    print(f"--- 参考文档 ({len(s1_refs)} vs {len(s2_refs)}) ---")
+    only_src = s1_refs - s2_refs
+    only_dst = s2_refs - s1_refs
+    common = s1_refs & s2_refs
+
+    if common:
+        print(f"  共有: {len(common)} 个")
+        for f in sorted(common):
+            print(f"    ✅ {f}")
+    if only_src:
+        print(f"  仅源: {len(only_src)} 个")
+        for f in sorted(only_src):
+            print(f"    → {f}")
+    if only_dst:
+        print(f"  仅目标: {len(only_dst)} 个")
+        for f in sorted(only_dst):
+            print(f"    ← {f}")
+
+    # 融合建议
+    print()
+    print(f"--- 融合建议 ---")
+    new_scripts = s1_scripts - s2_scripts
+    new_refs = s1_refs - s2_refs
+
+    if new_scripts:
+        print(f"  需迁移 {len(new_scripts)} 个脚本")
+    if new_refs:
+        print(f"  需迁移 {len(new_refs)} 个参考文档")
+    if common:
+        print(f"  {len(common)} 个文件需要冲突检测")
+
+
+if __name__ == "__main__":
+    main()
