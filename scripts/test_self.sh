@@ -24,6 +24,6 @@ if ! echo "$ana_out" | grep -q 'Guide for merging multiple skills'; then
 fi
 
 echo "3. 执行 diff_structure 与自身比对"
-bash scripts/diff_structure.py . . > /dev/null
+python3 scripts/diff_structure.py . . > /dev/null
 
 echo "=== ✅ 全部自检通过 ==="

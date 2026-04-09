@@ -96,6 +96,7 @@ def main():
     s1_assets = {f for f in s1["files"] if f.startswith("assets/")}
     s2_assets = {f for f in s2["files"] if f.startswith("assets/")}
 
+    common_assets = set()
     if s1_assets or s2_assets:
         common_assets = s1_assets & s2_assets
         print()
@@ -147,7 +148,7 @@ def main():
     if new_refs:
         print(f"  需迁移 {len(new_refs)} 个参考文档")
     
-    total_common = len(common_scripts) + len(common_refs) + len(common_assets if 'common_assets' in locals() else [])
+    total_common = len(common_scripts) + len(common_refs) + len(common_assets)
     if total_common > 0:
         print(f"  {total_common} 个文件需要冲突检测")
 

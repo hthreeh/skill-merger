@@ -55,8 +55,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
     total=0; valid=0; invalid=0
     # 提取所有 references/ 和 scripts/ 引用
     while IFS= read -r path; do
-        # 清理路径，去除多余字符及 Markdown 锚点 (#xxx)
-        path=$(echo "$path" | sed "s/[\`\"']//g; s/#.*$//")
+
         full="$SKILL_PATH/$path"
         total=$((total + 1))
         if [ -f "$full" ]; then
@@ -65,7 +64,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
             invalid=$((invalid + 1))
             echo "  ❌ $path 不存在"
         fi
-    done < <(awk '/^```/{f=!f; next} !f{print}' "$SKILL_PATH/SKILL.md" | grep -oE '(references|scripts)/[A-Za-z0-9_./-]+' | grep -vE '<|\*|>' | sort -u)
+    done < <(awk '/^```/{f=!f; next} !f{print}' "$SKILL_PATH/SKILL.md" | grep -oE '(references|scripts|assets)/[A-Za-z0-9_./-]+' | grep -vE '<|\*|>' | sort -u)
     echo "  有效: $valid / $total"
     if [ "$invalid" -eq 0 ] && [ "$total" -gt 0 ]; then
         check "所有引用路径有效" "0"
