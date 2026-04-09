@@ -54,11 +54,11 @@ def main():
     print(f"--- 脚本 ({len(s1_scripts)} vs {len(s2_scripts)}) ---")
     only_src = s1_scripts - s2_scripts
     only_dst = s2_scripts - s1_scripts
-    common = s1_scripts & s2_scripts
+    common_scripts = s1_scripts & s2_scripts
 
-    if common:
-        print(f"  共有: {len(common)} 个")
-        for f in sorted(common):
+    if common_scripts:
+        print(f"  共有: {len(common_scripts)} 个")
+        for f in sorted(common_scripts):
             print(f"    ✅ {f}")
     if only_src:
         print(f"  仅源: {len(only_src)} 个")
@@ -77,11 +77,11 @@ def main():
     print(f"--- 参考文档 ({len(s1_refs)} vs {len(s2_refs)}) ---")
     only_src = s1_refs - s2_refs
     only_dst = s2_refs - s1_refs
-    common = s1_refs & s2_refs
+    common_refs = s1_refs & s2_refs
 
-    if common:
-        print(f"  共有: {len(common)} 个")
-        for f in sorted(common):
+    if common_refs:
+        print(f"  共有: {len(common_refs)} 个")
+        for f in sorted(common_refs):
             print(f"    ✅ {f}")
     if only_src:
         print(f"  仅源: {len(only_src)} 个")
@@ -101,11 +101,11 @@ def main():
         print(f"--- 资产/模板 ({len(s1_assets)} vs {len(s2_assets)}) ---")
         only_src = s1_assets - s2_assets
         only_dst = s2_assets - s1_assets
-        common = s1_assets & s2_assets
+        common_assets = s1_assets & s2_assets
 
-        if common:
-            print(f"  共有: {len(common)} 个")
-            for f in sorted(common):
+        if common_assets:
+            print(f"  共有: {len(common_assets)} 个")
+            for f in sorted(common_assets):
                 print(f"    ✅ {f}")
         if only_src:
             print(f"  仅源: {len(only_src)} 个")
@@ -145,8 +145,11 @@ def main():
         print(f"  需迁移 {len(new_scripts)} 个脚本")
     if new_refs:
         print(f"  需迁移 {len(new_refs)} 个参考文档")
-    if common:
-        print(f"  {len(common)} 个文件需要冲突检测")
+    
+    common_assets = s1_assets & s2_assets
+    total_common = len(common_scripts) + len(common_refs) + len(common_assets)
+    if total_common > 0:
+        print(f"  {total_common} 个文件需要冲突检测")
 
 
 if __name__ == "__main__":

@@ -14,39 +14,8 @@ echo ""
 echo "路径: $SKILL_PATH"
 echo ""
 
-# 提取 name 和 description
-extract_name() {
-    awk '
-    BEGIN { in_fm=0; name="" }
-    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
-    in_fm==1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^[ \047"]+|[ \047"]+$/, ""); name=$0; exit }
-    END { print name }
-    ' "$1"
-}
-
-extract_desc() {
-    awk '
-    BEGIN { in_fm=0; in_desc=0; desc="" }
-    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
-    in_fm==1 {
-        if ($0 ~ /^description:/) {
-            in_desc=1
-            sub(/^description:[ \t]*[>|]?[ \t]*/, "")
-            desc=$0
-        } else if (in_desc==1) {
-            if ($0 ~ /^[a-zA-Z0-9_-]+:/ && $0 !~ /^[ \t]/) {
-                in_desc=0
-            } else {
-                val=$0; sub(/^[ \t]+/, "", val)
-                if (val != "") desc=desc (desc==""?"":" ") val
-            }
-        }
-    }
-    END {
-        gsub(/^[ \t\047"]+|[ \t\047"]+$/, "", desc)
-        print desc
-    }' "$1"
-}
+# 提取元数据方法
+source "$(dirname "$0")/utils.sh"
 
 # 1. 基本信息
 echo -e "${GREEN}[1] 基本信息${NC}"

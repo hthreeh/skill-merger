@@ -149,6 +149,7 @@ description: Guide for merging multiple skills into one. Use when consolidating 
 
 - **按需分组**：创建 `references/<domain>/` 存放专业知识。
 - **解决同名**：同名文件若内容不同需合并，详见冲突策略。
+- **保持文件名**：即使迁移，也尽量不擅自改名文档，以保有原来在其他地方可能存在的引用。 
 - **修正路径**：确保迁移后所有相关的包含路径均立刻更新。
 
 ### 3.3 SKILL.md 扩展规则

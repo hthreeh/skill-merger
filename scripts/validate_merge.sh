@@ -11,38 +11,7 @@ RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 
 PASS=0; FAIL=0; WARN=0
 
-extract_name() {
-    awk '
-    BEGIN { in_fm=0; name="" }
-    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
-    in_fm==1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^[ \047"]+|[ \047"]+$/, ""); name=$0; exit }
-    END { print name }
-    ' "$1"
-}
-
-extract_desc() {
-    awk '
-    BEGIN { in_fm=0; in_desc=0; desc="" }
-    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
-    in_fm==1 {
-        if ($0 ~ /^description:/) {
-            in_desc=1
-            sub(/^description:[ \t]*[>|]?[ \t]*/, "")
-            desc=$0
-        } else if (in_desc==1) {
-            if ($0 ~ /^[a-zA-Z0-9_-]+:/ && $0 !~ /^[ \t]/) {
-                in_desc=0
-            } else {
-                val=$0; sub(/^[ \t]+/, "", val)
-                if (val != "") desc=desc (desc==""?"":" ") val
-            }
-        }
-    }
-    END {
-        gsub(/^[ \t\047"]+|[ \t\047"]+$/, "", desc)
-        print desc
-    }' "$1"
-}
+source "$(dirname "$0")/utils.sh"
 
 check() {
     local desc="$1" result="$2"
@@ -96,7 +65,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
             invalid=$((invalid + 1))
             echo "  ❌ $path 不存在"
         fi
-    done < <(awk '/^```/{f=!f; next} !f{print}' "$SKILL_PATH/SKILL.md" | grep -oE '(references|scripts)/[^[:space:]`"'\''|)]+' | sort -u)
+    done < <(sed 's/`[^`]*`//g' "$SKILL_PATH/SKILL.md" | awk '/^```/{f=!f; next} !f{print}' | grep -oE '(references|scripts)/[A-Za-z0-9_./-]+' | grep -vE '<|\*|>' | sort -u)
     echo "  有效: $valid / $total"
     if [ "$invalid" -eq 0 ] && [ "$total" -gt 0 ]; then
         check "所有引用路径有效" "0"
