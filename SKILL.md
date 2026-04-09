@@ -138,33 +138,24 @@ description: Guide for merging multiple skills into one. Use when consolidating 
 
 ### 3.1 脚本迁移规则
 
-| 规则 | 说明 |
-|------|------|
-| **统一前缀**：所有脚本放入目标 skill 的 `scripts/` 对应子目录 | 如 OOM 脚本放入 `scripts/vmcore/` 而非创建新目录 |
-| **命名去重**：与现有脚本同名时，加领域前缀 | 如 `collect_basic_info.sh` → `collect_oom_info.sh` |
-| **风格统一**：迁移后检查脚本风格是否与目标一致 | 错误处理、颜色输出、参数解析 |
-| **依赖检查**：脚本使用的外部命令是否在目标 skill 的 `check_tools.sh` 中声明 | 补充缺失的依赖声明 |
+- **统一层级**：所有脚本放入目标 skill 的 `scripts/<domain>/` 目录。
+- **命名去重**：若与现有脚本同名，增加领域特征前缀。
+- **风格统一**：对齐错误处理、颜色输出规范。
+- **依赖追加**：所用外部命令若是新增，需加入目标 `check_tools.sh` 声明。
 
 **工具**：运行 `scripts/merge_checklist.sh <源> <目标>` 生成迁移清单。
 
 ### 3.2 References 重组规则
 
-| 规则 | 说明 |
-|------|------|
-| **按领域分组**：创建 `references/<domain>/` 子目录 | 如 `references/oom/`、`references/rca/` |
-| **保持文件名**：迁移后不改名，保持引用一致性 | 除非与现有文件冲突 |
-| **冲突解决**：同名文件时对比内容，合并或保留一方 | 详见 `references/conflict-resolution.md` |
-| **更新引用**：所有脚本和 SKILL.md 中的引用路径必须更新 | 使用 `scripts/validate_merge.sh` 验证 |
+- **按需分组**：创建 `references/<domain>/` 存放专业知识。
+- **解决同名**：同名文件若内容不同需合并，详见冲突策略。
+- **修正路径**：确保迁移后所有相关的包含路径均立刻更新。
 
 ### 3.3 SKILL.md 扩展规则
 
-| 规则 | 说明 |
-|------|------|
-| **行数控制**：融合后 SKILL.md < 500 行（skill-creator 规范） | 超限时将内容移至 references |
-| **分支编号**：新分支编号顺延（A/B/C/D...），子阶段用 F1/F2/F3... | 保持编号体系一致 |
-| **路由表**：每个新分支在"总体分流"表中有一行 | 列：类型、典型输入、首要工具 |
-| **引用指针**：详细方法论放 references，SKILL.md 只保留引用 | 避免内联展开大段内容 |
-| **描述更新**：更新 frontmatter description，覆盖新领域的触发关键词 | 避免"欠触发" |
+- **不超过 500 行**：过于详细的技术操作或分析步骤放入 references 引用即可。
+- **路由表必填**：每个新分支必须在"总体分流"表中有一行入口声明。
+- **更新 Description**：更新前置触发关键词，避免未触发导致死链。
 
 ## 第 4 步：冲突解决
 

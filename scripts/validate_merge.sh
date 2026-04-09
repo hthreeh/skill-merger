@@ -30,7 +30,7 @@ extract_desc() {
             sub(/^description:[ \t]*[>|]?[ \t]*/, "")
             desc=$0
         } else if (in_desc==1) {
-            if ($0 ~ /^[a-zA-Z0-9_-]+:/) {
+            if ($0 ~ /^[a-zA-Z0-9_-]+:/ && $0 !~ /^[ \t]/) {
                 in_desc=0
             } else {
                 val=$0; sub(/^[ \t]+/, "", val)
@@ -65,7 +65,7 @@ echo "路径: $SKILL_PATH"
 echo ""
 
 # 1. SKILL.md 行数
-echo "[1/4] SKILL.md 行数"
+echo "[1/5] SKILL.md 行数"
 if [ -f "$SKILL_PATH/SKILL.md" ]; then
     lines=$(wc -l < "$SKILL_PATH/SKILL.md")
     echo "  行数: $lines"
@@ -81,7 +81,7 @@ fi
 echo ""
 
 # 2. 引用路径验证
-echo "[2/4] 引用路径验证"
+echo "[2/5] 引用路径验证"
 if [ -f "$SKILL_PATH/SKILL.md" ]; then
     total=0; valid=0; invalid=0
     # 提取所有 references/ 和 scripts/ 引用
@@ -96,7 +96,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
             invalid=$((invalid + 1))
             echo "  ❌ $path 不存在"
         fi
-    done < <(grep -oP '(references|scripts)/[^\s`"'\''|)]+' "$SKILL_PATH/SKILL.md" 2>/dev/null | sort -u)
+    done < <(awk '/^```/{f=!f; next} !f{print}' "$SKILL_PATH/SKILL.md" | grep -oE '(references|scripts)/[^[:space:]`"'\''|)]+' | sort -u)
     echo "  有效: $valid / $total"
     if [ "$invalid" -eq 0 ] && [ "$total" -gt 0 ]; then
         check "所有引用路径有效" "0"
@@ -111,7 +111,7 @@ fi
 echo ""
 
 # 3. 脚本语法
-echo "[3/4] 脚本语法"
+echo "[3/5] 脚本语法"
 if [ -d "$SKILL_PATH/scripts" ]; then
     sh_pass=0; sh_fail=0
     while IFS= read -r f; do
@@ -121,17 +121,18 @@ if [ -d "$SKILL_PATH/scripts" ]; then
             sh_fail=$((sh_fail + 1))
             echo "  ❌ $(basename "$f")"
         fi
-    done < <(find "$SKILL_PATH/scripts" -name "*.sh" 2>/dev/null)
+    done < <(find "$SKILL_PATH/scripts" -type f -name "*.sh" 2>/dev/null)
 
     py_pass=0; py_fail=0
     while IFS= read -r f; do
+        export PYTHONDONTWRITEBYTECODE=1
         if python3 -m py_compile "$f" 2>/dev/null; then
             py_pass=$((py_pass + 1))
         else
             py_fail=$((py_fail + 1))
             echo "  ❌ $(basename "$f")"
         fi
-    done < <(find "$SKILL_PATH/scripts" -name "*.py" 2>/dev/null)
+    done < <(find "$SKILL_PATH/scripts" -type f -name "*.py" 2>/dev/null)
 
     total_sh=$((sh_pass + sh_fail))
     total_py=$((py_pass + py_fail))
@@ -148,7 +149,7 @@ fi
 echo ""
 
 # 4. Frontmatter 有效性
-echo "[4/4] Frontmatter 有效性"
+echo "[4/5] Frontmatter 有效性"
 if [ -f "$SKILL_PATH/SKILL.md" ]; then
     # 更健壮的解析 frontmatter
     name=$(extract_name "$SKILL_PATH/SKILL.md")
@@ -159,7 +160,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
 
     # name 检查
     if [ -n "$name" ]; then
-        if echo "$name" | grep -qP '^[a-z][a-z0-9-]*$'; then
+        if echo "$name" | grep -qE '^[a-z][a-z0-9-]*$'; then
             check "name 为 kebab-case" "0"
         else
             check "name 为 kebab-case: $name" "1"

@@ -12,6 +12,30 @@ DST="$(cd "$DST" && pwd)"
 
 echo "=== 融合检查清单 ==="
 echo ""
+
+extract_desc() {
+    awk '
+    BEGIN { in_fm=0; in_desc=0; desc="" }
+    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    in_fm==1 {
+        if ($0 ~ /^description:/) {
+            in_desc=1
+            sub(/^description:[ \t]*[>|]?[ \t]*/, "")
+            desc=$0
+        } else if (in_desc==1) {
+            if ($0 ~ /^[a-zA-Z0-9_-]+:/ && $0 !~ /^[ \t]/) {
+                in_desc=0
+            } else {
+                val=$0; sub(/^[ \t]+/, "", val)
+                if (val != "") desc=desc (desc==""?"":" ") val
+            }
+        }
+    }
+    END {
+        gsub(/^[ \t\047"]+|[ \t\047"]+$/, "", desc)
+        print desc
+    }' "$1"
+}
 echo "源: $SRC"
 echo "目标: $DST"
 echo ""
@@ -34,7 +58,7 @@ if [ -d "$SRC/scripts" ]; then
                 echo "   → 内容不同，需合并或重命名"
             fi
         fi
-    done < <(find "$SRC/scripts" -name "*.sh" -o -name "*.py" 2>/dev/null)
+    done < <(find "$SRC/scripts" \( -name "*.sh" -o -name "*.py" \) -type f 2>/dev/null)
 else
     echo "  (源无 scripts/ 目录)"
 fi
@@ -56,7 +80,7 @@ if [ -d "$SRC/references" ]; then
                 echo "   → 内容不同，需合并或重命名"
             fi
         fi
-    done < <(find "$SRC/references" -name "*.md" 2>/dev/null)
+    done < <(find "$SRC/references" -name "*.md" -type f 2>/dev/null)
 else
     echo "  (源无 references/ 目录)"
 fi
@@ -64,16 +88,25 @@ echo ""
 
 # 3. 描述关键词重叠
 echo "--- 描述关键词 ---"
-src_desc=$(grep '^description:' "$SRC/SKILL.md" 2>/dev/null | head -1 || echo "")
-dst_desc=$(grep '^description:' "$DST/SKILL.md" 2>/dev/null | head -1 || echo "")
+src_desc=$(extract_desc "$SRC/SKILL.md" 2>/dev/null || echo "")
+dst_desc=$(extract_desc "$DST/SKILL.md" 2>/dev/null || echo "")
 echo "源: $src_desc"
 echo "目标: $dst_desc"
 echo ""
 
 # 4. 模式建议
 echo "--- 融合模式建议 ---"
-src_scripts=$(find "$SRC/scripts" -name "*.sh" -o -name "*.py" 2>/dev/null | wc -l)
-src_refs=$(find "$SRC/references" -name "*.md" 2>/dev/null | wc -l)
+if [ -d "$SRC/scripts" ]; then
+    src_scripts=$(find "$SRC/scripts" \( -name "*.sh" -o -name "*.py" \) -type f 2>/dev/null | wc -l || echo 0)
+else
+    src_scripts=0
+fi
+
+if [ -d "$SRC/references" ]; then
+    src_refs=$(find "$SRC/references" -name "*.md" -type f 2>/dev/null | wc -l || echo 0)
+else
+    src_refs=0
+fi
 
 if [ "$src_scripts" -gt 5 ] || [ "$src_refs" -gt 3 ]; then
     echo "模式 D（保留 sub-skill）：脚本=$src_scripts, references=$src_refs"

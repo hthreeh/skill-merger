@@ -34,7 +34,7 @@ extract_desc() {
             sub(/^description:[ \t]*[>|]?[ \t]*/, "")
             desc=$0
         } else if (in_desc==1) {
-            if ($0 ~ /^[a-zA-Z0-9_-]+:/) {
+            if ($0 ~ /^[a-zA-Z0-9_-]+:/ && $0 !~ /^[ \t]/) {
                 in_desc=0
             } else {
                 val=$0; sub(/^[ \t]+/, "", val)
@@ -75,7 +75,7 @@ if [ -d "$SKILL_PATH/scripts" ]; then
         size=$(wc -c < "$f" 2>/dev/null || echo "?")
         echo "  📄 $(basename "$f")  ($size bytes)"
         script_count=$((script_count + 1))
-    done < <(find "$SKILL_PATH/scripts" -name "*.sh" -o -name "*.py" 2>/dev/null | sort)
+    done < <(find "$SKILL_PATH/scripts" \( -name "*.sh" -o -name "*.py" \) -type f 2>/dev/null | sort)
 else
     echo "  (无 scripts/ 目录)"
 fi

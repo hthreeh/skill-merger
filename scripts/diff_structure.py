@@ -3,13 +3,17 @@
 
 import os
 import sys
+import filecmp
 from pathlib import Path
+
+def walk_error_handler(e):
+    print(f"⚠️  警告: os.walk 枚举目录时发生错误: {e}", file=sys.stderr)
 
 
 def get_structure(root_path: str) -> dict:
     """获取目录结构"""
     result = {"files": [], "dirs": []}
-    for dirpath, dirnames, filenames in os.walk(root_path):
+    for dirpath, dirnames, filenames in os.walk(root_path, onerror=walk_error_handler):
         rel = os.path.relpath(dirpath, root_path)
         if rel != ".":
             result["dirs"].append(rel)
@@ -122,7 +126,15 @@ def main():
         print()
         print(f"--- 根目录关键文件 ---")
         for f in sorted(common_roots):
-            print(f"  ⚠️  检测到基础配置文件存在于两侧: {f}，请人工合并其内容")
+            p1 = os.path.join(skill1, f)
+            p2 = os.path.join(skill2, f)
+            try:
+                if not filecmp.cmp(p1, p2, shallow=False):
+                    print(f"  ⚠️  检测到基础配置文件存在内容差异: {f}，请人工合并其内容")
+                else:
+                    print(f"  ✅ 基础配置文件内容一致: {f}")
+            except Exception as e:
+                print(f"  ⚠️  检测到基础配置文件 {f}，但比对时出错: {e}")
     # 融合建议
     print()
     print(f"--- 融合建议 ---")
