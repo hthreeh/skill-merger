@@ -65,7 +65,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
             invalid=$((invalid + 1))
             echo "  ❌ $path 不存在"
         fi
-    done < <(sed 's/`[^`]*`//g' "$SKILL_PATH/SKILL.md" | awk '/^```/{f=!f; next} !f{print}' | grep -oE '(references|scripts)/[A-Za-z0-9_./-]+' | grep -vE '<|\*|>' | sort -u)
+    done < <(awk '/^```/{f=!f; next} !f{print}' "$SKILL_PATH/SKILL.md" | grep -oE '(references|scripts)/[A-Za-z0-9_./-]+' | grep -vE '<|\*|>' | sort -u)
     echo "  有效: $valid / $total"
     if [ "$invalid" -eq 0 ] && [ "$total" -gt 0 ]; then
         check "所有引用路径有效" "0"

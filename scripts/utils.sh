@@ -1,4 +1,4 @@
-#!/bin/bash
+
 # utils.sh — 共享辅助函数 (提取 YAML Frontmatter 元数据)
 
 extract_name() {

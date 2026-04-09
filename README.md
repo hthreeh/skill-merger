@@ -82,14 +82,17 @@ skill-merger/
 │   ├── analyze_skill.sh        — 分析源 skill 结构
 │   ├── merge_checklist.sh      — 生成冲突检测清单
 │   ├── validate_merge.sh       — 验证融合质量
-│   └── diff_structure.py       — 对比两个 skill 的目录差异
+│   ├── diff_structure.py       — 对比两个 skill 的目录差异
+│   ├── utils.sh                — 跨脚本的 YAML 描述提取挂载库
+│   └── test_self.sh            — 本项目能力的防御性重构自动化检查
 ├── references/
 │   ├── merge-patterns.md       — 4 种融合模式详解 + 决策树
 │   ├── conflict-resolution.md  — 脚本/描述/引用/目录/风格冲突策略
 │   ├── quality-checklist.md    — 融合质量检查清单 + 自动化验证输出示例
 │   └── case-studies.md         — OOM 融合全过程实战案例
 └── assets/
-    └── merge-report-template.md — 融合报告模板
+    ├── merge-report-template.md — 融合报告模板
+    └── logging-template.md      — 通用诊断执行日志挂载模板
 ```
 
 ## 实战案例
@@ -106,6 +109,4 @@ skill-merger/
 - [os-troubleshooter](https://github.com/hthreeh/linux-osproblem-skill) — Linux OS 故障诊断 skill（已融合 OOM）
 - [anthropics/skills](https://github.com/anthropics/skills) — Claude Code 官方 skill 仓库
 
-## License
 
-MIT
