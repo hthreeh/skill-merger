@@ -21,16 +21,14 @@ echo "--- 脚本冲突检测 ---"
 if [ -d "$SRC/scripts" ]; then
     while IFS= read -r f; do
         [ -f "$f" ] || continue
-        name=$(basename "$f")
-        existing=""
-        if [ -d "$DST/scripts" ]; then
-            existing=$(find "$DST/scripts" -name "$name" -print -quit 2>/dev/null || true)
-        fi
-        if [ -n "$existing" ]; then
-            echo "⚠️  同名脚本: $name"
+        rel_path="${f#$SRC/}"
+        target_f="$DST/$rel_path"
+        
+        if [ -f "$target_f" ]; then
+            echo "⚠️  路径完全重叠: $rel_path"
             echo "   源: $f"
-            echo "   目标: $existing"
-            if diff -q "$f" "$existing" &>/dev/null; then
+            echo "   目标: $target_f"
+            if diff -q "$f" "$target_f" &>/dev/null; then
                 echo "   → 内容相同，保留一个即可"
             else
                 echo "   → 内容不同，需合并或重命名"
@@ -47,14 +45,12 @@ echo "--- References 冲突检测 ---"
 if [ -d "$SRC/references" ]; then
     while IFS= read -r f; do
         [ -f "$f" ] || continue
-        name=$(basename "$f")
-        existing=""
-        if [ -d "$DST/references" ]; then
-            existing=$(find "$DST/references" -name "$name" -print -quit 2>/dev/null || true)
-        fi
-        if [ -n "$existing" ]; then
-            echo "⚠️  同名参考文档: $name"
-            if diff -q "$f" "$existing" &>/dev/null; then
+        rel_path="${f#$SRC/}"
+        target_f="$DST/$rel_path"
+        
+        if [ -f "$target_f" ]; then
+            echo "⚠️  文档路径重叠: $rel_path"
+            if diff -q "$f" "$target_f" &>/dev/null; then
                 echo "   → 内容相同，保留一个"
             else
                 echo "   → 内容不同，需合并或重命名"

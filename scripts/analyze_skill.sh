@@ -14,11 +14,45 @@ echo ""
 echo "路径: $SKILL_PATH"
 echo ""
 
+# 提取 name 和 description
+extract_name() {
+    awk '
+    BEGIN { in_fm=0; name="" }
+    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    in_fm==1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^[ \047"]+|[ \047"]+$/, ""); name=$0; exit }
+    END { print name }
+    ' "$1"
+}
+
+extract_desc() {
+    awk '
+    BEGIN { in_fm=0; in_desc=0; desc="" }
+    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    in_fm==1 {
+        if ($0 ~ /^description:/) {
+            in_desc=1
+            sub(/^description:[ \t]*[>|]?[ \t]*/, "")
+            desc=$0
+        } else if (in_desc==1) {
+            if ($0 ~ /^[a-zA-Z0-9_-]+:/) {
+                in_desc=0
+            } else {
+                val=$0; sub(/^[ \t]+/, "", val)
+                if (val != "") desc=desc (desc==""?"":" ") val
+            }
+        }
+    }
+    END {
+        gsub(/^[ \t\047"]+|[ \t\047"]+$/, "", desc)
+        print desc
+    }' "$1"
+}
+
 # 1. 基本信息
 echo -e "${GREEN}[1] 基本信息${NC}"
 if [ -f "$SKILL_PATH/SKILL.md" ]; then
-    name=$(grep '^name:' "$SKILL_PATH/SKILL.md" | head -1 | sed 's/^name: *//')
-    desc=$(grep '^description:' "$SKILL_PATH/SKILL.md" | head -1 | sed 's/^description: *//')
+    name=$(extract_name "$SKILL_PATH/SKILL.md")
+    desc=$(extract_desc "$SKILL_PATH/SKILL.md")
     lines=$(wc -l < "$SKILL_PATH/SKILL.md")
     echo "  名称: ${name:-未知}"
     echo "  描述: ${desc:-未知}"
@@ -80,8 +114,8 @@ echo ""
 # 5. 触发关键词
 echo -e "${GREEN}[5] 触发关键词${NC}"
 if [ -f "$SKILL_PATH/SKILL.md" ]; then
-    # 从 description 中提取关键词（简单启发式）
-    desc=$(sed -n '/^---$/,/^---$/{ /^description:/p }' "$SKILL_PATH/SKILL.md" | sed 's/^description: *//')
+    # 从 description 中提取关键词（完整支持多行 YAML 语法）
+    desc=$(extract_desc "$SKILL_PATH/SKILL.md")
     echo "  描述: $desc"
     echo "  长度: ${#desc} 字符"
     if [ "${#desc}" -gt 1024 ]; then

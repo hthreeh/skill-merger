@@ -88,6 +88,41 @@ def main():
         for f in sorted(only_dst):
             print(f"    ← {f}")
 
+    # Assets 对比
+    s1_assets = {f for f in s1["files"] if f.startswith("assets/")}
+    s2_assets = {f for f in s2["files"] if f.startswith("assets/")}
+
+    if s1_assets or s2_assets:
+        print()
+        print(f"--- 资产/模板 ({len(s1_assets)} vs {len(s2_assets)}) ---")
+        only_src = s1_assets - s2_assets
+        only_dst = s2_assets - s1_assets
+        common = s1_assets & s2_assets
+
+        if common:
+            print(f"  共有: {len(common)} 个")
+            for f in sorted(common):
+                print(f"    ✅ {f}")
+        if only_src:
+            print(f"  仅源: {len(only_src)} 个")
+            for f in sorted(only_src):
+                print(f"    → {f}")
+        if only_dst:
+            print(f"  仅目标: {len(only_dst)} 个")
+            for f in sorted(only_dst):
+                print(f"    ← {f}")
+
+    # 根目录特殊文件对比 (.gitignore 等)
+    s1_roots = {f for f in s1["files"] if not "/" in f and not "\\" in f and f != "SKILL.md"}
+    s2_roots = {f for f in s2["files"] if not "/" in f and not "\\" in f and f != "SKILL.md"}
+    
+    important_roots = {"README.md", ".gitignore"}
+    common_roots = (s1_roots & s2_roots) & important_roots
+    if common_roots:
+        print()
+        print(f"--- 根目录关键文件 ---")
+        for f in sorted(common_roots):
+            print(f"  ⚠️  检测到基础配置文件存在于两侧: {f}，请人工合并其内容")
     # 融合建议
     print()
     print(f"--- 融合建议 ---")

@@ -11,6 +11,39 @@ RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 
 PASS=0; FAIL=0; WARN=0
 
+extract_name() {
+    awk '
+    BEGIN { in_fm=0; name="" }
+    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    in_fm==1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^[ \047"]+|[ \047"]+$/, ""); name=$0; exit }
+    END { print name }
+    ' "$1"
+}
+
+extract_desc() {
+    awk '
+    BEGIN { in_fm=0; in_desc=0; desc="" }
+    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    in_fm==1 {
+        if ($0 ~ /^description:/) {
+            in_desc=1
+            sub(/^description:[ \t]*[>|]?[ \t]*/, "")
+            desc=$0
+        } else if (in_desc==1) {
+            if ($0 ~ /^[a-zA-Z0-9_-]+:/) {
+                in_desc=0
+            } else {
+                val=$0; sub(/^[ \t]+/, "", val)
+                if (val != "") desc=desc (desc==""?"":" ") val
+            }
+        }
+    }
+    END {
+        gsub(/^[ \t\047"]+|[ \t\047"]+$/, "", desc)
+        print desc
+    }' "$1"
+}
+
 check() {
     local desc="$1" result="$2"
     if [ "$result" = "0" ]; then
@@ -53,8 +86,8 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
     total=0; valid=0; invalid=0
     # 提取所有 references/ 和 scripts/ 引用
     while IFS= read -r path; do
-        # 清理路径
-        path=$(echo "$path" | sed 's/[`"'\'' ]*$//')
+        # 清理路径，去除多余字符及 Markdown 锚点 (#xxx)
+        path=$(echo "$path" | sed 's/[`"'\'' ]*$//; s/#.*$//')
         full="$SKILL_PATH/$path"
         total=$((total + 1))
         if [ -f "$full" ]; then
@@ -117,9 +150,9 @@ echo ""
 # 4. Frontmatter 有效性
 echo "[4/4] Frontmatter 有效性"
 if [ -f "$SKILL_PATH/SKILL.md" ]; then
-    # 简单解析 frontmatter
-    name=$(sed -n '/^---$/,/^---$/{ /^name:/p }' "$SKILL_PATH/SKILL.md" | sed 's/^name: *//' | tr -d "'" | tr -d '"' || echo "")
-    desc=$(sed -n '/^---$/,/^---$/{ /^description:/p }' "$SKILL_PATH/SKILL.md" | sed 's/^description: *//' | tr -d "'" | tr -d '"' || echo "")
+    # 更健壮的解析 frontmatter
+    name=$(extract_name "$SKILL_PATH/SKILL.md")
+    desc=$(extract_desc "$SKILL_PATH/SKILL.md")
 
     echo "  name: ${name:-未知}"
     echo "  description 长度: ${#desc} 字符"
@@ -143,6 +176,15 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
     fi
 else
     check "SKILL.md 存在" "1"
+fi
+echo ""
+
+# 5. 依赖声明一致性
+echo "[5/5] 依赖声明一致性"
+if [ -f "$SKILL_PATH/scripts/check_tools.sh" ]; then
+    check "存在 scripts/check_tools.sh" "0"
+else
+    warn "缺失 scripts/check_tools.sh - 强烈建议将新增依赖在此声明"
 fi
 echo ""
 
