@@ -36,7 +36,7 @@ if [ -d "$SRC/scripts" ]; then
                 echo "   → 内容不同，需合并或重命名"
             fi
         fi
-    done < <(find "$SRC/scripts" \( -name "*.sh" -o -name "*.py" \) -type f 2>/dev/null)
+    done < <(find "$SRC/scripts" -type f ! -name "utils.sh" ! -name "test_self.sh" \( -name "*.sh" -o -name "*.py" \) 2>/dev/null)
 else
     echo "  (源无 scripts/ 目录)"
 fi
@@ -75,7 +75,7 @@ echo ""
 # 4. 模式建议
 echo "--- 融合模式建议 ---"
 if [ -d "$SRC/scripts" ]; then
-    src_scripts=$(( $(find "$SRC/scripts" \( -name "*.sh" -o -name "*.py" \) -type f 2>/dev/null | wc -l) ))
+    src_scripts=$(( $(find "$SRC/scripts" -type f ! -name "utils.sh" ! -name "test_self.sh" \( -name "*.sh" -o -name "*.py" \) 2>/dev/null | wc -l) ))
 else
     src_scripts=0
 fi

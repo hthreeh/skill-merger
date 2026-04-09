@@ -4,7 +4,7 @@
 import os
 import sys
 import filecmp
-from pathlib import Path
+
 
 def walk_error_handler(e):
     print(f"⚠️  警告: os.walk 枚举目录时发生错误: {e}", file=sys.stderr)

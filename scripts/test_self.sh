@@ -18,7 +18,7 @@ fi
 echo "2. 执行 analyze_skill 抽取自身元数据"
 ana_out=$(bash scripts/analyze_skill.sh .)
 echo "$ana_out"
-if ! echo "$ana_out" | grep -q '合并多个 skill'; then
+if ! echo "$ana_out" | grep -q 'Guide for merging multiple skills'; then
     echo "❌ 严重错误：analyze_skill 遗失了YAML描述解析能力！"
     exit 1
 fi

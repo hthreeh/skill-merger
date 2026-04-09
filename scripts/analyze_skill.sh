@@ -44,7 +44,7 @@ if [ -d "$SKILL_PATH/scripts" ]; then
         size=$(wc -c < "$f" 2>/dev/null || echo "?")
         echo "  📄 $(basename "$f")  ($size bytes)"
         script_count=$((script_count + 1))
-    done < <(find "$SKILL_PATH/scripts" \( -name "*.sh" -o -name "*.py" \) -type f 2>/dev/null | sort)
+    done < <(find "$SKILL_PATH/scripts" -type f ! -name "utils.sh" ! -name "test_self.sh" \( -name "*.sh" -o -name "*.py" \) 2>/dev/null | sort)
 else
     echo "  (无 scripts/ 目录)"
 fi

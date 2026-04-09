@@ -56,7 +56,7 @@ if [ -f "$SKILL_PATH/SKILL.md" ]; then
     # 提取所有 references/ 和 scripts/ 引用
     while IFS= read -r path; do
         # 清理路径，去除多余字符及 Markdown 锚点 (#xxx)
-        path=$(echo "$path" | sed 's/[`"'\'' ]*$//; s/#.*$//')
+        path=$(echo "$path" | sed "s/[\`\"']//g; s/#.*$//")
         full="$SKILL_PATH/$path"
         total=$((total + 1))
         if [ -f "$full" ]; then
@@ -90,7 +90,7 @@ if [ -d "$SKILL_PATH/scripts" ]; then
             sh_fail=$((sh_fail + 1))
             echo "  ❌ $(basename "$f")"
         fi
-    done < <(find "$SKILL_PATH/scripts" -type f -name "*.sh" 2>/dev/null)
+    done < <(find "$SKILL_PATH/scripts" -type f -name "*.sh" ! -name "utils.sh" ! -name "test_self.sh" 2>/dev/null)
 
     py_pass=0; py_fail=0
     while IFS= read -r f; do

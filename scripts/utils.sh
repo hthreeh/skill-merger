@@ -4,7 +4,7 @@
 extract_name() {
     awk '
     BEGIN { in_fm=0; name="" }
-    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    /^---[ \t]*$/ { if(in_fm==0){in_fm=1;next}else{exit} }
     in_fm==1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^[ \047"]+|[ \047"]+$/, ""); name=$0; exit }
     END { print name }
     ' "$1"
@@ -13,7 +13,7 @@ extract_name() {
 extract_desc() {
     awk '
     BEGIN { in_fm=0; in_desc=0; desc="" }
-    /^---$/ { if(in_fm==0){in_fm=1;next}else{exit} }
+    /^---[ \t]*$/ { if(in_fm==0){in_fm=1;next}else{exit} }
     in_fm==1 {
         if ($0 ~ /^description:/) {
             in_desc=1
